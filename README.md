@@ -1,5 +1,7 @@
 # HACKED — a glitch platformer
 
+I made this for the HACKED GAMES challenge. The idea was simple: a platformer you can only finish by using the glitches on purpose, not by avoiding them.
+
 A pixel‑style web platformer built for the **HACKED GAMES** challenge. The game is *only* completable by intentionally exploiting glitches. Five short levels, each centred on one glitch concept, culminating in a combo finale.
 
 > Built with vanilla HTML5 / Canvas / JavaScript. No dependencies, no build step. Total size < 50 KB.
