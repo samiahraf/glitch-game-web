@@ -2,15 +2,13 @@
 
 I made this for the HACKED GAMES challenge. The idea was simple: a platformer you can only finish by using the glitches on purpose, not by avoiding them.
 
-A pixel‑style web platformer built for the **HACKED GAMES** challenge. The game is *only* completable by intentionally exploiting glitches. Five short levels, each centred on one glitch concept, culminating in a combo finale.
+Five short levels, each built around one glitch, and a final level that combines them. Without the intended exploit, a level has no legitimate path through it.
 
-> Built with vanilla HTML5 / Canvas / JavaScript. No dependencies, no build step. Total size < 50 KB.
-
----
+Vanilla HTML5, Canvas and JavaScript. No dependencies, no build step, and under 50 KB in total.
 
 ## Play
 
-Open `index.html` in any modern browser, or host the folder on a static web host (Netlify, GitHub Pages, itch.io HTML5 upload, etc.). On first launch click **[ BOOT ]** (this also unlocks the WebAudio context).
+Open `index.html` in any modern browser, or host the folder on a static web host (Netlify, GitHub Pages, itch.io HTML5 upload, etc.). On first launch, click **[ BOOT ]**; that also unlocks the WebAudio context.
 
 ### Controls
 
@@ -23,66 +21,59 @@ Open `index.html` in any modern browser, or host the folder on a static web host
 | Pause        | `P` / `Esc`        | `II` button (top‑right)|
 | Respawn      | `R`                | (open pause, then `R`) |
 
-The touch D‑pad and action cluster auto‑appear on coarse‑pointer devices (phones, tablets, iPads). Every glitch mechanic works on both input methods — the corner‑clip uses *direction + jump*, corruption is a single tap of `GLCH`, and overflow / flicker rely on movement and jumping only.
+The touch D-pad and action cluster appear automatically on coarse-pointer devices (phones, tablets, iPads). Every glitch works on both input methods: the corner-clip uses direction + jump, corruption is a single tap of `GLCH`, and overflow and flicker only need movement and jumping.
 
-Internal resolution is 320 × 180, scaled up with nearest‑neighbour to your viewport. CRT scanlines and chromatic split are baked in for authenticity.
+The game renders internally at 320 × 180 and scales up with nearest-neighbour to your viewport, with CRT scanlines and a chromatic split over the top.
 
----
+## The glitches
 
-## Glitch mechanics
+Each level introduces one glitch and then requires it.
 
-Each level introduces and *requires* one glitch. Without the listed exploit, progression is **literally impossible** — the level’s geometry leaves no legitimate path.
+### L1 — FIRST CRACK · Corner-Clip
 
-### L1 — FIRST CRACK · Corner‑Clip
-- **What:** Pink, cracked wall tiles (`W`) can be phased through one tile horizontally.
-- **Trigger:** Walk into the wall (hold direction for ≥ 2 frames) and press *Jump*. Engine teleports you one tile through if the destination is empty.
-- **Hint in‑game:** *"walls have cracks. push and jump where they bleed pink."*
-- **Why it’s required:** A single‑tile weak‑wall column completely seals off the right side of the level.
+Pink, cracked wall tiles (`W`) can be phased through, one tile horizontally. Walk into the wall, hold the direction for at least 2 frames, and press Jump; if the tile on the other side is empty, the engine teleports you through. You need it because a single-tile weak-wall column seals off the right side of the level completely.
 
-### L2 — OVERFLOW · 3‑bit inventory wrap
-- **What:** Pink orbs (`o`) fill a 7‑slot byte‑inventory shown in the HUD. The 8th orb wraps the counter back to 0 and trips a hidden flag that opens the locked door (`L`).
-- **Trigger:** Collect ≥ 8 orbs. The counter visibly fills, then *snaps* to empty with a glitch flash and the message **INVENTORY OVERFLOW! GATE OPENS**.
-- **Hint:** *"inventory only holds 7. collect more. memory will spill."*
-- **Why it’s required:** No physical key exists. The only way to set the door’s `hasKey` flag is the integer overflow.
+In-game hint: *"walls have cracks. push and jump where they bleed pink."*
 
-### L3 — GHOST JUMPS · Flicker‑platform timing
-- **What:** Lime platforms (`F`) only exist for 10 of every 32 frames, with a per‑tile phase offset, leaving an afterimage in between.
-- **Trigger:** Jump precisely so that you land during a platform’s solid window. Combined with the engine’s 8‑frame coyote time you can chain jumps from a platform that has already vanished beneath you (the actual exploit).
-- **Hint:** *"platforms blink. so do you. time it."*
-- **Why it’s required:** A spike pit spans the entire level — only the flicker platforms cross it.
+### L2 — OVERFLOW · 3-bit inventory wrap
 
-### L4 — CORRUPTION · Visual‑corruption toggle
-- **What:** The `GLCH` key (or the green `B` floor button) flips the world into a "corrupted" state. Cyan tiles (`V`, "real") become passable; magenta tiles (`I`, "fake") become solid. Toggle off and the relationship reverses.
-- **Trigger:** Press *Glitch* mid‑air to land on a tile that previously didn’t exist.
-- **Hint:** *"press G mid‑air. what is fake becomes solid."*
-- **Why it’s required:** The path across the spike pit alternates `VVV . III . VVV . III` — no single corruption state covers every gap, so you must flip in flight.
+Pink orbs (`o`) fill a 7-slot byte-inventory in the HUD. Collect an 8th and the counter wraps back to 0, which trips a hidden flag and opens the locked door (`L`). There is no physical key anywhere in the level; overflowing the counter is the only way to set the door's `hasKey` flag. When it happens the counter snaps to empty with a glitch flash and the message **INVENTORY OVERFLOW! GATE OPENS**.
+
+Hint: *"inventory only holds 7. collect more. memory will spill."*
+
+### L3 — GHOST JUMPS · Flicker-platform timing
+
+Lime platforms (`F`) exist for only 10 of every 32 frames, each tile offset in phase, with an afterimage in between. You have to land during a platform's solid window. The engine also has 8 frames of coyote time, so you can chain a jump from a platform that has already vanished under you. That part is the actual exploit, and you need it: a spike pit spans the whole level and only these platforms cross it.
+
+Hint: *"platforms blink. so do you. time it."*
+
+### L4 — CORRUPTION · Visual-corruption toggle
+
+The `GLCH` key (or the green `B` floor button) flips the world into a "corrupted" state. Cyan tiles (`V`, "real") become passable and magenta tiles (`I`, "fake") become solid; toggle off and it reverses. Press Glitch mid-air and you can land on a tile that was not solid a moment before. The crossing over the spike pit runs `VVV . III . VVV . III`, so no single state covers every gap and you have to flip in flight.
+
+Hint: *"press G mid‑air. what is fake becomes solid."*
 
 ### L5 — KERNEL PANIC · Combo
-- **What:** Corner‑clip a weak wall, then collect enough orbs to overflow the inventory and remotely unlock the exit door, then alternate the corruption toggle to cross the final spike pit.
-- **Hint:** *"every trick. one way out."*
-- **Why it’s required:** All three doors / barriers stack — clipping alone, overflow alone, or corruption alone each leave you stuck.
 
----
+Everything at once: corner-clip a weak wall, collect enough orbs to overflow the inventory and unlock the exit door remotely, then alternate the corruption toggle to cross the final spike pit. Any one trick on its own leaves you stuck.
+
+Hint: *"every trick. one way out."*
 
 ## Other systems
 
-- **Checkpoints (`S`):** Touching a glowing flag stores your position, inventory, and key state. Dying or pressing `R` respawns you there.
-- **Hint signs (`?`):** Walk into one to surface the level’s glitch hint.
-- **Glitch FX:** RGB‑split scan‑shifts, screen‑flash, frame stutter, and audio bit‑crunch fire on every successful exploit so the player gets immediate, juicy feedback.
-- **Procedural audio:** All SFX are generated live from `OscillatorNode`s — no audio files, no loading.
-- **Save state:** None across reloads. Each session starts at L1; checkpoints persist within a session only.
-
----
+- Checkpoints (`S`): touch a glowing flag and it stores your position, inventory and key state. Dying, or pressing `R`, respawns you there.
+- Hint signs (`?`): walk into one to see that level's glitch hint.
+- Glitch effects: RGB-split scan-shifts, a screen flash, frame stutter and audio bit-crunch fire on every successful exploit, so you get immediate feedback that it worked.
+- Audio is procedural. All sound effects are generated live from `OscillatorNode`s; there are no audio files and nothing to load.
+- There is no save state across reloads. Each session starts at L1, and checkpoints only persist within a session.
 
 ## Known limitations
 
 - The browser must allow autoplay audio after a user gesture; the BOOT button satisfies this on every platform we tested.
-- WebAudio is muted when the tab is backgrounded on iOS Safari — sounds cut out until refocus, but gameplay is unaffected.
-- Corner‑clip is intentionally *generous*: it accepts any direction press of ≥ 2 frames, which is forgiving on mobile but may feel "automatic" on keyboard. This is by design (touch parity).
-- The flicker platforms’ phase is deterministic per‑tile, so once a player learns one rhythm the rest of the row matches. This trades a little surprise for fairness across input methods.
-- 60 fps fixed‑step physics with a 200 ms accumulator clamp — extreme tab freezes will not "fast‑forward" the simulation.
-
----
+- WebAudio is muted when the tab is backgrounded on iOS Safari. The sound cuts out until you refocus, but gameplay is unaffected.
+- Corner-clip is deliberately generous: it accepts any direction press of at least 2 frames. That is forgiving on mobile but can feel automatic on a keyboard. It is by design, for touch parity.
+- The flicker platforms' phase is deterministic per tile, so once you learn one rhythm the rest of the row matches. A little surprise is traded for fairness across input methods.
+- Physics runs at a fixed 60 fps step with a 200 ms accumulator clamp, so extreme tab freezes will not fast-forward the simulation.
 
 ## File layout
 
@@ -92,10 +83,8 @@ game.js         engine + 5 levels (~900 LOC, single IIFE)
 README.md       this file
 ```
 
-To deploy, just upload these three files to any static host. Total payload is well under 50 MB (under 50 KB, in fact).
-
----
+To deploy, upload these three files to any static host. The total payload is under 50 KB.
 
 ## Code of conduct / fair play
 
-All code, art, audio, and design in this submission are original to this project. No third‑party assets, code, or AI‑generated music were used. Pixel art is drawn in code at run time; audio is synthesised from primitives.
+All code, art, audio, and design in this submission are original to this project. No third-party assets, code, or AI-generated music were used. Pixel art is drawn in code at run time; audio is synthesised from primitives.
