@@ -66,6 +66,7 @@ Hint: *"every trick. one way out."*
 - Glitch effects: RGB-split scan-shifts, a screen flash, frame stutter and audio bit-crunch fire on every successful exploit, so you get immediate feedback that it worked.
 - Audio is procedural. All sound effects are generated live from `OscillatorNode`s; there are no audio files and nothing to load.
 - There is no save state across reloads. Each session starts at L1, and checkpoints only persist within a session.
+- Alt-tab or switch apps while holding a key and the game lets go of every held key. The player stops instead of still running when you come back. Press the key again to move.
 
 ## Known limitations
 
@@ -79,11 +80,15 @@ Hint: *"every trick. one way out."*
 
 ```
 index.html      shell, canvas, touch UI, CRT/scanline/glitch CSS
+input.js        keyboard/touch input state (unit-tested, no DOM needed)
 game.js         engine + 5 levels (~900 LOC, single IIFE)
+tests/          Node tests for the input state
 README.md       this file
 ```
 
-To deploy, upload these three files to any static host. The total payload is under 50 KB.
+To deploy it, upload `index.html`, `input.js` and `game.js` to any static host. The whole thing is under 50 KB.
+
+The input state has tests: `node --test tests/input.test.mjs`, on Node 18 or newer. Nothing to install first.
 
 ## Code of conduct / fair play
 
