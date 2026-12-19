@@ -18,27 +18,16 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
-/* --- input --- */
-const keys    = {left:0,right:0,up:0,down:0,jump:0,glitch:0,pause:0,respawn:0};
-const pressed = {jump:0,glitch:0,respawn:0,pause:0};
-function setKey(k, v) {
-  if (!(k in keys)) return;
-  if (v && !keys[k]) pressed[k] = 1;
-  keys[k] = v ? 1 : 0;
-}
-
-const KMAP = {
-  ArrowLeft:'left', a:'left', A:'left',
-  ArrowRight:'right', d:'right', D:'right',
-  ArrowUp:'up', w:'up', W:'up',
-  ArrowDown:'down', s:'down', S:'down',
-  ' ':'jump', z:'jump', Z:'jump',
-  g:'glitch', G:'glitch',
-  p:'pause', P:'pause', Escape:'pause',
-  r:'respawn', R:'respawn'
-};
+/* --- input (state lives in input.js so it can be unit-tested) --- */
+const input = window.GlitchInput.createInput();
+const keys = input.keys, pressed = input.pressed, setKey = input.setKey;
+const KMAP = input.KMAP;
 addEventListener('keydown', e => { const k = KMAP[e.key]; if(k){setKey(k,1);e.preventDefault()} });
 addEventListener('keyup',   e => { const k = KMAP[e.key]; if(k){setKey(k,0);e.preventDefault()} });
+// A keyup sent to another window never reaches us: without this, holding
+// Right and alt-tabbing leaves the player running forever on return.
+addEventListener('blur', () => input.clearAll());
+document.addEventListener('visibilitychange', () => { if (document.hidden) input.clearAll(); });
 
 // touch buttons + haptic
 document.querySelectorAll('[data-key]').forEach(el => {
