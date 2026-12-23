@@ -37,3 +37,39 @@ test("unknown keys are ignored and every mapped key is a real key", () => {
   assert.equal("nope" in input.keys, false);
   for (const target of Object.values(KMAP)) assert.ok(target in input.keys, target);
 });
+
+test("letting go of one of two keys for the same action keeps it held", () => {
+  const input = createInput();
+  input.setKey("left", 1, "key:a");
+  input.setKey("left", 1, "key:ArrowLeft");
+  input.setKey("left", 0, "key:a"); // A released, ArrowLeft still down
+  assert.equal(input.keys.left, 1);
+  input.setKey("left", 0, "key:ArrowLeft");
+  assert.equal(input.keys.left, 0);
+});
+
+test("a touch button overlapping the keyboard does not cancel it", () => {
+  const input = createInput();
+  input.setKey("jump", 1, "key: ");
+  input.pressed.jump = 0; // game consumes it
+  input.setKey("jump", 1, "button:jump");
+  assert.equal(input.pressed.jump, 0); // already held, no second press
+  input.setKey("jump", 0, "button:jump");
+  assert.equal(input.keys.jump, 1);
+  input.setKey("jump", 0, "key: ");
+  assert.equal(input.keys.jump, 0);
+  // and a fresh press fires again
+  input.setKey("jump", 1, "button:jump");
+  assert.equal(input.pressed.jump, 1);
+});
+
+test("clearAll forgets every holder, not just the flags", () => {
+  const input = createInput();
+  input.setKey("right", 1, "key:d");
+  input.setKey("right", 1, "key:ArrowRight");
+  input.clearAll();
+  input.setKey("right", 0, "key:d"); // stale keyup after blur
+  assert.equal(input.keys.right, 0);
+  input.setKey("right", 1, "key:d");
+  assert.equal(input.keys.right, 1);
+});
