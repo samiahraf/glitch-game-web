@@ -22,8 +22,8 @@ addEventListener('resize', fit); fit();
 const input = window.GlitchInput.createInput();
 const keys = input.keys, pressed = input.pressed, setKey = input.setKey;
 const KMAP = input.KMAP;
-addEventListener('keydown', e => { const k = KMAP[e.key]; if(k){setKey(k,1);e.preventDefault()} });
-addEventListener('keyup',   e => { const k = KMAP[e.key]; if(k){setKey(k,0);e.preventDefault()} });
+addEventListener('keydown', e => { const k = KMAP[e.key]; if(k){setKey(k,1,'key:'+e.key);e.preventDefault()} });
+addEventListener('keyup',   e => { const k = KMAP[e.key]; if(k){setKey(k,0,'key:'+e.key);e.preventDefault()} });
 // A keyup sent to another window never reaches us: without this, holding
 // Right and alt-tabbing leaves the player running forever on return.
 addEventListener('blur', () => input.clearAll());
@@ -32,8 +32,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) input
 // touch buttons + haptic
 document.querySelectorAll('[data-key]').forEach(el => {
   const k = el.dataset.key;
-  const on  = e => { e.preventDefault(); setKey(k,1); if(isTouch && navigator.vibrate) navigator.vibrate(12); };
-  const off = e => { e.preventDefault(); setKey(k,0); };
+  const on  = e => { e.preventDefault(); setKey(k,1,'button:'+k); if(isTouch && navigator.vibrate) navigator.vibrate(12); };
+  const off = e => { e.preventDefault(); setKey(k,0,'button:'+k); };
   el.addEventListener('touchstart', on, {passive:false});
   el.addEventListener('touchend',   off, {passive:false});
   el.addEventListener('touchcancel',off, {passive:false});

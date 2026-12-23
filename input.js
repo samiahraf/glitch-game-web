@@ -19,17 +19,31 @@
     var keys = { left: 0, right: 0, up: 0, down: 0, jump: 0, glitch: 0, pause: 0, respawn: 0 };
     var pressed = { jump: 0, glitch: 0, respawn: 0, pause: 0 };
 
-    function setKey(k, v) {
+    /* Two physical keys can mean the same action (A and ArrowLeft both
+       move left, and a touch button can overlap the keyboard). Track
+       who is holding each action, so letting go of one key does not
+       stop the player while the other is still held. Callers pass a
+       source name; the default keeps plain setKey(k, v) working. */
+    var holders = {};
+    for (var h in keys) holders[h] = {};
+
+    function setKey(k, v, source) {
       if (!(k in keys)) return;
-      if (v && !keys[k] && k in pressed) pressed[k] = 1;
-      keys[k] = v ? 1 : 0;
+      var who = source || 'default';
+      if (v) {
+        if (!keys[k] && k in pressed) pressed[k] = 1;
+        holders[k][who] = 1;
+      } else {
+        delete holders[k][who];
+      }
+      keys[k] = Object.keys(holders[k]).length ? 1 : 0;
     }
 
     /* When the window loses focus the matching keyup never arrives, so a
        held key would stay "down" forever and the player would keep
        running on return. Clear everything instead. */
     function clearAll() {
-      for (var k in keys) keys[k] = 0;
+      for (var k in keys) { keys[k] = 0; holders[k] = {}; }
       for (var p in pressed) pressed[p] = 0;
     }
 
