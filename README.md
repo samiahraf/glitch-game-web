@@ -67,6 +67,7 @@ Hint: *"every trick. one way out."*
 - Audio is procedural. All sound effects are generated live from `OscillatorNode`s; there are no audio files and nothing to load.
 - There is no save state across reloads. Each session starts at L1, and checkpoints only persist within a session.
 - Alt-tab or switch apps while holding a key and the game lets go of every held key. The player stops instead of still running when you come back. Press the key again to move.
+- Two keys can mean the same move (A and the left arrow, say). If you let go of one while still holding the other, you keep moving instead of stopping dead.
 
 ## Known limitations
 
