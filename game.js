@@ -22,8 +22,10 @@ addEventListener('resize', fit); fit();
 const input = window.GlitchInput.createInput();
 const keys = input.keys, pressed = input.pressed, setKey = input.setKey;
 const KMAP = input.KMAP;
-addEventListener('keydown', e => { const k = KMAP[e.key]; if(k){setKey(k,1,'key:'+e.key);e.preventDefault()} });
-addEventListener('keyup',   e => { const k = KMAP[e.key]; if(k){setKey(k,0,'key:'+e.key);e.preventDefault()} });
+// Lowercase the source name: pressing a and releasing A (Shift or Caps
+// Lock changed in between) must still release the same holder.
+addEventListener('keydown', e => { const k = KMAP[e.key]; if(k){setKey(k,1,'key:'+e.key.toLowerCase());e.preventDefault()} });
+addEventListener('keyup',   e => { const k = KMAP[e.key]; if(k){setKey(k,0,'key:'+e.key.toLowerCase());e.preventDefault()} });
 // A keyup sent to another window never reaches us: without this, holding
 // Right and alt-tabbing leaves the player running forever on return.
 addEventListener('blur', () => input.clearAll());
@@ -32,14 +34,18 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) input
 // touch buttons + haptic
 document.querySelectorAll('[data-key]').forEach(el => {
   const k = el.dataset.key;
-  const on  = e => { e.preventDefault(); setKey(k,1,'button:'+k); if(isTouch && navigator.vibrate) navigator.vibrate(12); };
-  const off = e => { e.preventDefault(); setKey(k,0,'button:'+k); };
-  el.addEventListener('touchstart', on, {passive:false});
-  el.addEventListener('touchend',   off, {passive:false});
-  el.addEventListener('touchcancel',off, {passive:false});
-  el.addEventListener('mousedown', on);
-  el.addEventListener('mouseup',   off);
-  el.addEventListener('mouseleave', off);
+  const on  = (e,src) => { e.preventDefault(); setKey(k,1,src); if(isTouch && navigator.vibrate) navigator.vibrate(12); };
+  const off = (e,src) => { e.preventDefault(); setKey(k,0,src); };
+  // Each finger is its own holder: two fingers on one button, lifting
+  // one must not release the button while the other is still down.
+  const touchOn  = e => { for(const t of e.changedTouches) on(e,'button:'+k+':'+t.identifier); };
+  const touchOff = e => { for(const t of e.changedTouches) off(e,'button:'+k+':'+t.identifier); };
+  el.addEventListener('touchstart', touchOn, {passive:false});
+  el.addEventListener('touchend',   touchOff, {passive:false});
+  el.addEventListener('touchcancel',touchOff, {passive:false});
+  el.addEventListener('mousedown', e => on(e,'button:'+k));
+  el.addEventListener('mouseup',   e => off(e,'button:'+k));
+  el.addEventListener('mouseleave', e => off(e,'button:'+k));
 });
 
 /* --- audio (all procedural) --- */
