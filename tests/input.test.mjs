@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 
 const { createInput, KMAP } = createRequire(import.meta.url)("../input.js");
 
@@ -72,4 +73,24 @@ test("clearAll forgets every holder, not just the flags", () => {
   assert.equal(input.keys.right, 0);
   input.setKey("right", 1, "key:d");
   assert.equal(input.keys.right, 1);
+});
+
+test("two fingers on the same touch button hold it independently", () => {
+  const input = createInput();
+  input.setKey("left", 1, "button:left:1"); // first finger
+  input.setKey("left", 1, "button:left:2"); // second finger, same button
+  input.setKey("left", 0, "button:left:1"); // first finger lifts
+  assert.equal(input.keys.left, 1);
+  input.setKey("left", 0, "button:left:2");
+  assert.equal(input.keys.left, 0);
+});
+
+test("game.js names holders so a/A and each finger release cleanly", () => {
+  const game = readFileSync(new URL("../game.js", import.meta.url), "utf8");
+  // keydown/keyup agree on the holder even if Shift/Caps Lock flips
+  assert.match(game, /'key:'\+e\.key\.toLowerCase\(\)/g);
+  assert.equal((game.match(/e\.key\.toLowerCase\(\)/g) || []).length, 2);
+  // every touch is tracked by its own identifier, on and off
+  assert.match(game, /changedTouches/);
+  assert.equal((game.match(/t\.identifier/g) || []).length, 2);
 });
