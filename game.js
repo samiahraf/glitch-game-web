@@ -24,8 +24,8 @@ const keys = input.keys, pressed = input.pressed, setKey = input.setKey;
 const KMAP = input.KMAP;
 // Lowercase the source name: pressing a and releasing A (Shift or Caps
 // Lock changed in between) must still release the same holder.
-addEventListener('keydown', e => { const k = KMAP[e.key]; if(k){setKey(k,1,'key:'+e.key.toLowerCase());e.preventDefault()} });
-addEventListener('keyup',   e => { const k = KMAP[e.key]; if(k){setKey(k,0,'key:'+e.key.toLowerCase());e.preventDefault()} });
+addEventListener('keydown', e => { const k = KMAP[e.key]; if(k){setKey(k,1,input.keySource(e.key));e.preventDefault()} });
+addEventListener('keyup',   e => { const k = KMAP[e.key]; if(k){setKey(k,0,input.keySource(e.key));e.preventDefault()} });
 // A keyup sent to another window never reaches us: without this, holding
 // Right and alt-tabbing leaves the player running forever on return.
 addEventListener('blur', () => input.clearAll());
@@ -38,14 +38,14 @@ document.querySelectorAll('[data-key]').forEach(el => {
   const off = (e,src) => { e.preventDefault(); setKey(k,0,src); };
   // Each finger is its own holder: two fingers on one button, lifting
   // one must not release the button while the other is still down.
-  const touchOn  = e => { for(const t of e.changedTouches) on(e,'button:'+k+':'+t.identifier); };
-  const touchOff = e => { for(const t of e.changedTouches) off(e,'button:'+k+':'+t.identifier); };
+  const touchOn  = e => { for(const t of e.changedTouches) on(e,input.touchSource(k,t.identifier)); };
+  const touchOff = e => { for(const t of e.changedTouches) off(e,input.touchSource(k,t.identifier)); };
   el.addEventListener('touchstart', touchOn, {passive:false});
   el.addEventListener('touchend',   touchOff, {passive:false});
   el.addEventListener('touchcancel',touchOff, {passive:false});
-  el.addEventListener('mousedown', e => on(e,'button:'+k));
-  el.addEventListener('mouseup',   e => off(e,'button:'+k));
-  el.addEventListener('mouseleave', e => off(e,'button:'+k));
+  el.addEventListener('mousedown', e => on(e,input.buttonSource(k)));
+  el.addEventListener('mouseup',   e => off(e,input.buttonSource(k)));
+  el.addEventListener('mouseleave', e => off(e,input.buttonSource(k)));
 });
 
 /* --- audio (all procedural) --- */

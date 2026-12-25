@@ -47,10 +47,19 @@
       for (var p in pressed) pressed[p] = 0;
     }
 
-    return { keys: keys, pressed: pressed, setKey: setKey, clearAll: clearAll, KMAP: KMAP };
+    return { keys: keys, pressed: pressed, setKey: setKey, clearAll: clearAll, KMAP: KMAP,
+             keySource: keySource, touchSource: touchSource, buttonSource: buttonSource };
   }
 
-  var api = { createInput: createInput, KMAP: KMAP };
+  /* Holder names live here so they can be unit-tested: pressing a and
+     releasing A (Shift or Caps Lock flipped mid-press) must name the
+     same holder, and each finger on a touch button is its own holder. */
+  function keySource(key) { return 'key:' + String(key).toLowerCase(); }
+  function touchSource(action, identifier) { return 'button:' + action + ':' + identifier; }
+  function buttonSource(action) { return 'button:' + action; }
+
+  var api = { createInput: createInput, KMAP: KMAP,
+              keySource: keySource, touchSource: touchSource, buttonSource: buttonSource };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GlitchInput = api;
 })(typeof window !== 'undefined' ? window : globalThis);
