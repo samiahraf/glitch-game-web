@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
-const { createInput, KMAP } = createRequire(import.meta.url)("../input.js");
+const { createInput, KMAP, keySource, touchSource, buttonSource } = createRequire(import.meta.url)("../input.js");
 
 test("holding a key sets it once; pressed only fires on the first frame", () => {
   const input = createInput();
@@ -85,12 +85,20 @@ test("two fingers on the same touch button hold it independently", () => {
   assert.equal(input.keys.left, 0);
 });
 
-test("game.js names holders so a/A and each finger release cleanly", () => {
+test("holder names: a/A agree, each finger and the mouse are separate", () => {
+  assert.equal(keySource("a"), keySource("A"));
+  assert.notEqual(touchSource("left", 1), touchSource("left", 2));
+  assert.notEqual(touchSource("left", 1), buttonSource("left"));
+  // and the names behave: press a, release A, the holder is gone
+  const input = createInput();
+  input.setKey("left", 1, keySource("a"));
+  input.setKey("left", 0, keySource("A"));
+  assert.equal(input.keys.left, 0);
+});
+
+test("game.js uses the tested holder-name helpers", () => {
   const game = readFileSync(new URL("../game.js", import.meta.url), "utf8");
-  // keydown/keyup agree on the holder even if Shift/Caps Lock flips
-  assert.match(game, /'key:'\+e\.key\.toLowerCase\(\)/g);
-  assert.equal((game.match(/e\.key\.toLowerCase\(\)/g) || []).length, 2);
-  // every touch is tracked by its own identifier, on and off
-  assert.match(game, /changedTouches/);
-  assert.equal((game.match(/t\.identifier/g) || []).length, 2);
+  assert.equal((game.match(/input\.keySource\(e\.key\)/g) || []).length, 2);
+  assert.equal((game.match(/input\.touchSource\(k,t\.identifier\)/g) || []).length, 2);
+  assert.equal((game.match(/input\.buttonSource\(k\)/g) || []).length, 3);
 });
