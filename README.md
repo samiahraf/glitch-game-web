@@ -90,7 +90,7 @@ README.md       this file
 
 To deploy it, upload `index.html`, `input.js` and `game.js` to any static host. The whole thing is under 50 KB.
 
-The input state has tests: `node --test tests/input.test.mjs`, on Node 18 or newer. Nothing to install first.
+The input state has tests: `node --test tests/input.test.mjs`, on Node 18 or newer. Nothing to install first. They also check the holder names, so pressing `a` and releasing `A` still lets go.
 
 ## Code of conduct / fair play
 
