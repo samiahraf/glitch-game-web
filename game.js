@@ -363,6 +363,7 @@ function update() {
   const p = G.player;
 
   if (!p.alive) {
+    input.clearPressed(); // no queued jump/glitch after respawn
     p.deadTimer--;
     if (p.deadTimer<=0) respawn();
     return;
@@ -827,6 +828,8 @@ function drawWin() {
   if (pressed.respawn || pressed.jump) {
     pressed.respawn=0; pressed.jump=0;
     G.win=0; G.deaths=0; G.startedAt=Date.now(); loadLevel(0,false);
+  } else {
+    input.clearPressed(); // glitch/pause pressed here do not carry over
   }
 }
 
@@ -845,6 +848,7 @@ function drawPause() {
   }
   if (pressed.pause) { pressed.pause=0; G.paused=0; }
   if (pressed.respawn) { pressed.respawn=0; G.paused=0; respawn(); }
+  input.clearPressed(); // jump/glitch pressed while paused do not queue
 }
 
 function render() {

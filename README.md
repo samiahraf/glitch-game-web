@@ -69,6 +69,7 @@ Hint: *"every trick. one way out."*
 - Alt-tab or switch apps while holding a key and the game lets go of every held key. The player stops instead of still running when you come back. Press the key again to move.
 - Two keys can mean the same move (A and the left arrow, say). If you let go of one while still holding the other, you keep moving instead of stopping dead.
 - If Caps Lock or Shift flips while you are holding a key, the key will not stay stuck when you let go. Two fingers on one touch button count separately too, so lifting one finger keeps the button held until the other lifts.
+- Press jump or glitch while the game is paused, while you are dead, or on the win screen, and the game forgets it. Nothing fires by itself when play resumes.
 
 ## Known limitations
 

@@ -47,7 +47,15 @@
       for (var p in pressed) pressed[p] = 0;
     }
 
-    return { keys: keys, pressed: pressed, setKey: setKey, clearAll: clearAll, KMAP: KMAP,
+    /* Drop one-frame presses without releasing held keys. A jump or
+       glitch pressed while paused, dead or on the win screen must not
+       sit in the queue and fire the moment play resumes. */
+    function clearPressed() {
+      for (var p in pressed) pressed[p] = 0;
+    }
+
+    return { keys: keys, pressed: pressed, setKey: setKey, clearAll: clearAll,
+             clearPressed: clearPressed, KMAP: KMAP,
              keySource: keySource, touchSource: touchSource, buttonSource: buttonSource };
   }
 
