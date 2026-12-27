@@ -102,3 +102,23 @@ test("game.js uses the tested holder-name helpers", () => {
   assert.equal((game.match(/input\.touchSource\(k,t\.identifier\)/g) || []).length, 2);
   assert.equal((game.match(/input\.buttonSource\(k\)/g) || []).length, 3);
 });
+
+test("clearPressed drops queued presses but keeps held keys held", () => {
+  const input = createInput();
+  input.setKey("jump", 1, "key: ");
+  input.setKey("glitch", 1, "key:g");
+  input.setKey("right", 1, "key:d");
+  input.clearPressed(); // pressed while paused/dead: must not fire later
+  assert.deepEqual({ ...input.pressed }, { jump: 0, glitch: 0, respawn: 0, pause: 0 });
+  assert.equal(input.keys.jump, 1); // still physically held
+  assert.equal(input.keys.right, 1);
+  // a fresh press after release still fires
+  input.setKey("jump", 0, "key: ");
+  input.setKey("jump", 1, "key: ");
+  assert.equal(input.pressed.jump, 1);
+});
+
+test("game.js clears queued presses while paused, dead and on the win screen", () => {
+  const game = readFileSync(new URL("../game.js", import.meta.url), "utf8");
+  assert.equal((game.match(/input\.clearPressed\(\)/g) || []).length, 3);
+});
